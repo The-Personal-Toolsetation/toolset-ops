@@ -10,4 +10,4 @@ Adaptation from uEDP project with Comment Anchor styling, and ticket ID.
 
 - [x] @! TID[epic=policy/toolset] POLICY-001 <+ Bổ sung tài liệu baseline triển khai các định hướng về việc sử dụng toolset.
 - [x] @! TID[epic=policy/ticket] POLICY-002 <+ Bổ sung tài liệu hướng dẫn định danh các tác vụ (task) trong dự án, bao gồm các nguyên tắc và hướng dẫn để thiết kế các ID cho các tác vụ, giúp đảm bảo rằng các tác vụ được quản lý và thực thi đúng cách trong hệ thống.
-- [ ] @! TID[epic=policy/ticket] TOOL-001 <+ Bổ sung tool chuyển tiếp từ gantrack + matrxasen sang Google Calendar tiện dụng hơn.
+- [X] @! TID[epic=policy/ticket] TOOL-001 <+ Bổ sung tool chuyển tiếp từ gantrack + matrxasen sang Google Calendar tiện dụng hơn.
