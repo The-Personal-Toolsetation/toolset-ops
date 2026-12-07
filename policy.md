@@ -1,6 +1,6 @@
 # Toolset & Project Pipeline Governance Policy
 
-- Version: 1.0
+- Version: 1.2
 - Status: Active
 
 ---
@@ -8,7 +8,7 @@
 ## 1. Core Principles
 
 1. Single Source of Truth (SSOT) per Domain: Every data type has one authoritative home. Copies elsewhere are views or temporary buffers, never competing masters.
-2. Git-Tracked Change History: Notes, design records, diagrams, and code use plain text (`Markdown` / source / ASCII) tracked in `Git` for full diff and auditability.
+2. Git-Tracked Change History: Notes, design records, diagrams, and code use plain text (`Markdown` / source / ASCII) tracked in `Git` for full diff and auditability. Transient tool state is not tracked; test datasets are exempt (see Section 4).
 3. Explicit Handoff Boundaries: Data moves across pipeline stages with clear triggers and formats rather than ad-hoc duplication.
 4. Toolset Minimalism: Keep only tools with a non-overlapping role and clear operational value.
 
@@ -20,8 +20,9 @@
 | :--- | :--- | :--- | :--- |
 | Google Keep | Capture Inbox | Quick fleeting thoughts/captures off-desk | Long-term project tracking, technical notes, schedules |
 | matrxsen | Scope & Priority Triage | Eisenhower quadrant classification (Urgent/Important) | Detailed task checklists, time-blocking calendar, code/docs |
-| gantrack | Schedule & Dependency Planning | Project phases, timelines, milestones, task dependencies | Daily micro-notes, raw code, flashcard/Q&A banks |
-| Google Tasks | Action Backlog | Concrete actionable to-dos and daily execution items | Project Gantt timelines, long-form documentation |
+| gantrack | Schedule & Dependency Planning | Project phases, timelines, milestones, task dependencies, archive of closed items (`Deprecated`) | Daily micro-notes, raw code, flashcard/Q&A banks, execution checklists (use Google Tasks) |
+| liflo | Inbound Concurrency Aid | None. Transient in-flight context of concurrent tasks (stopping point, next step, linked resources, focus time per layer), removed on completion | Any source of truth, permanent task record, due dates, durable notes (move to Obsidian when done), long-term plans |
+| Google Tasks | Action Backlog | Concrete actionable to-dos, daily execution items, and their open/done status | Project Gantt timelines, long-form documentation |
 | Google Calendar | Time & Event Allocation | Fixed time-blocks, deadlines, meetings, review sessions | Unscheduled backlog dumps, detailed technical specs |
 | VSCode + Git | Code & Repo Execution | Source code, build/test scripts, configs, repo history | Personal life reminders, high-level cross-project roadmaps |
 | azki | Diagramming | ASCII diagrams/visuals embedded in Markdown/docs | Project scheduling, task status tracking |
@@ -37,7 +38,7 @@
 1. Triage (`matrxsen`): Classify raw scope/tasks into Do / Schedule / Delegate / Eliminate; drop or defer low-value items first.
 2. Roadmap & Dependencies (`gantrack`): Map prioritized items into phases, durations, milestones, and dependencies.
 3. Time & Task Dispatch (`Google Tasks` -> `Google Calendar`):
-   - Break active phase work into concrete tasks in `Google Tasks`.
+   - Break active phase work into concrete tasks in `Google Tasks`. Use the gantrack `Google Task` helper to copy an item's title and details; the copy is a one-time view, not a synced master.
    - Reserve execution and review time-blocks in `Google Calendar`.
 4. Implementation & Diagramming (`VSCode + Git` & `azki`):
    - Write and version code, scripts, and configs in `VSCode + Git`.
@@ -45,11 +46,14 @@
 5. Documentation & Progress Sync (`Obsidian + Git` & `gantrack`):
    - Record technical findings, decisions, and status notes in `Obsidian` and commit to `Git`.
    - Update milestone/task progress in `gantrack`.
+   - When a `Google Tasks` item is completed, set the matching `gantrack` item to `Deprecated` and archive it (Section 4).
 
 ### 3.2 Capture & Quick-Note Pipeline
 
 1. Capture quick thoughts in `Google Keep` (or directly in an inbox/daily note in `Obsidian` when at the desk).
 2. Triage regularly: route tasks to `matrxsen` / `Google Tasks`, events to `Google Calendar`, and durable knowledge to `Obsidian + Git`, then clear processed items from `Google Keep`.
+
+The liflo Push hotkey (`Ctrl + Shift + Space`) is for interruptions of an active task (Section 3.4), not for fleeting thoughts. Send those to `Google Keep`.
 
 ### 3.3 Study & Review Pipeline
 
@@ -57,13 +61,30 @@
 2. Generate & Drill (`Google NotebookLM`): Provide curated study sources to `NotebookLM` to generate practice questions and identify knowledge gaps.
 3. Close the Loop (`Obsidian + Git`): Update `Obsidian` notes with corrections, gap closures, and refined takeaways.
 
+### 3.4 Concurrency Support Pipeline (liflo)
+
+liflo is an inbound aid for working on several tasks at once. It holds only the in-flight context of those tasks and removes it when each task completes. It is never a source of truth.
+
+1. Start: Pick the task from `Google Tasks` and `Push` it to liflo when active work on it begins. Use the task's `Name` as the card title.
+2. Switch: `Push` the current card with a short breadcrumb (stopping point and next step, one or two lines) when switching to another task. Put links to notes or files in the Resource field, never their content.
+3. Resume: `Pop` restores the breadcrumb and resource links.
+4. Finish: Before completing a card, move every durable result to its SSOT: update the task status in `Google Tasks`, record findings in `Obsidian + Git`, and update schedule changes in `gantrack`. Then use `Complete & Pop`. The card's data is removed and nothing remains in liflo.
+
 ---
 
 ## 4. Data Integrity & Handoff Rules
 
-- Single SSOT Enforcement: `Obsidian + Git` is the sole SSOT for notes and project documentation; `gantrack` is the sole SSOT for Gantt timelines and dependencies.
+- Single SSOT Enforcement:
+  - `Obsidian + Git` is the sole SSOT for notes and project documentation.
+  - `gantrack` is the sole SSOT for Gantt timelines and dependencies.
+  - `Google Tasks` is the sole SSOT for to-do items and their open/done status.
+  - `liflo` is not an SSOT. It holds transient, in-flight context of concurrent tasks, and that data is removed on completion. No fact may exist only in liflo.
 - Reference Over Copy: Cross-reference module names, note paths, or milestones instead of copy-pasting full text across tools.
-- Periodic Hygiene: Commit `Obsidian` and `VSCode` updates to `Git`, clear processed `Google Keep` items, and keep `gantrack` aligned with current progress.
+- Identifier Rule: `gantrack` HEX IDs are display labels only. They are randomly generated, regenerated by `Đổi mã HEX` and on every import, and not stored in the CSV. Never reference an item by HEX ID in `Git`, tickets, `Google Tasks`, or handoffs. Use the unique `Name` (or the ticket ID from `ticket.md` when one exists).
+- Copies Are Views: The `Google Task` helper text, CSV exports, and liflo breadcrumbs are views. When the source changes, regenerate or update the view. Do not edit a view and expect the source to follow.
+- Closed Items Archive: Set the item's `Urgency` to `Deprecated`, export with `Export Deprecated`, and commit the file to `Git` as a read-only archive. The active `gantrack` chart keeps open items only.
+- Transient Tool State: Transient tool data (liflo cards) is removed when its task completes and is not versioned in `Git`. Sample datasets kept for testing, such as liflo `flow_stack_data.json`, are exempt.
+- Periodic Hygiene: Commit `Obsidian` and `VSCode` updates to `Git`, clear processed `Google Keep` items, confirm no stale liflo cards remain, and keep `gantrack` aligned with current progress.
 
 ---
 
@@ -84,3 +105,20 @@
 2. Export & Migrate: Move active data into its designated SSOT (`Obsidian + Git`, `gantrack`, `Google Tasks`, or `Google Calendar`) and keep a read-only archive if historical reference is needed.
 3. Cutover: Stop adding new records on a set cutover date and clean up obsolete links/references.
 4. Policy Update: Remove the tool from Section 2 and revise affected workflows in Section 3.
+
+### 5.3 Active Trials
+
+| Tool | Trial Start | Review Window | Status |
+| :--- | :--- | :--- | :--- |
+| liflo | 2026-12-06 | 2026-12-20 to 2026-12-27 | Trial, decision pending |
+
+- liflo overlap check: Partial overlap with `Google Tasks` (next action) and `Obsidian` (notes). The tool passes the overlap check only if the trial shows it supports concurrent work beyond what the `Google Tasks` next-action text already does.
+- liflo trial criteria: Switching between concurrent tasks is faster than re-reading code and folders; cards are removed on completion with no leftover data; breadcrumbs do not duplicate `Google Tasks` or `Obsidian` content; typical maximum stack depth stays manageable (record it during the trial); maintenance overhead stays near zero.
+
+---
+
+## 6. Change Log
+
+- 1.2 (2026-12-07): Reclassified liflo as an inbound concurrency aid, not an SSOT. Rewrote Section 3.4, updated the liflo SSOT and transient-state rules (Section 4), and revised the trial criteria (Section 5.3). Sample datasets are exempt.
+- 1.1 (2026-12-07): Added liflo role (Section 2, 3.4, 5.3). Updated gantrack role to include the closed-item archive and the `Google Task` helper. Added identifier, copy-vs-view, archive, and runtime-state rules (Section 4).
+- 1.0: Initial policy.
