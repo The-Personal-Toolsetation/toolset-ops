@@ -1,51 +1,55 @@
 # Google Calendar Tool Specification
 
 - Tool: Google Calendar
-- Pipeline Role: Time & Event Allocation (see [policy.md](../policy.md) Section 2 and 3.1)
-- Version: 1.0
+- Pipeline Role: Fixed-Time Events (see [policy.md](../policy.md) Section 2 and 3.1)
+- Version: 1.2
 - Status: Draft
 
 ---
 
 ## 1. Role & Scope
 
-Google Calendar is the SSOT for fixed time blocks, meetings, exams, and reviews that have a set start time. It is not the source of to-do items or their status.
+Google Calendar is the SSOT for fixed-time events: meetings, exams, and non-movable external deadlines (`EXDL`). It is not the source of planned work sessions (Kalenthe), to-do items or their status (gantrack), or priority (gantrack `Urgency`).
 
-- Calendar events are timed commitments. A to-do without a set time belongs in Google Tasks.
-- Google Tasks items appear in the calendar through the **Tasks** layer on their due date. That view is derived from Google Tasks and is not edited in Calendar.
+- Calendar events are timed commitments that others depend on, or that cannot move.
+- Planned work sessions are not created here. Use Kalenthe (policy Section 3.5).
 - Calendar stores no dependency or Gantt data. That stays in gantrack.
+- Google Tasks is removed from the pipeline (policy Section 5.4). Calendar has no Tasks layer in use.
 
 ---
 
-## 2. Calendars & Layers
+## 2. Calendars
 
 Calendar categories are separate Google calendars, each with a fixed color, shown in the sidebar.
 
-| Calendar | Code | Color (screen) | Source | Use |
-| :--- | :--- | :--- | :--- | :--- |
-| Personal & Life | `PSN` | Grey | Event | Personal commitments and errands with a set time |
-| Birthdays | (none) | Green outline | Auto / managed separately | Not part of this toolset |
-| Exams & Deadlines | `EXDL` | Dark red | Event | Exams and hard external deadlines |
-| Major Courses & Office Hours | `MJC` | Yellow | Event | Lectures, labs, and office hours |
-| Practice & Revision | `PTRV` | Red | Event | Practice sessions and review blocks |
-| Project Engagement | `PRJEG` | Blue | Event | Project meetings and project work blocks |
-| Self-Study & Research | `SSR` | Green | Event | Study and research blocks |
-| Tasks | (none) | Light blue | Google Tasks | Shows Google Tasks by due date. Created and edited in Google Tasks |
+| Calendar | Code | Color (screen) | Use |
+| :--- | :--- | :--- | :--- |
+| Personal & Life | `PSN` | Grey | Personal fixed-time commitments and appointments |
+| Birthdays | (none) | Green outline | Not part of this toolset. Confirm whether it is imported or managed separately (Section 8) |
+| Exams & Deadlines | `EXDL` | Dark red | Exams and non-movable external deadlines |
+| Major Courses & Office Hours | `MJC` | Yellow | Lectures, labs, and office hours |
+| Practice & Revision | `PTRV` | Red | Fixed practice sessions with others |
+| Project Engagement | `PRJEG` | Blue | Project meetings and reviews with collaborators |
+| Self-Study & Research | `SSR` | Green | Fixed study or research commitments with others |
 
 Colors are for display only. Category is set by the calendar, and the code is set in the title (Section 4).
+
+Kalenthe `category` values use the full category name from this table (see Section 4).
 
 ---
 
 ## 3. Category Rules
 
-Use the calendar that matches the main purpose of the event. If two apply, choose the one that describes why the time is blocked.
+Use the calendar that matches the main purpose of a fixed-time event. If two apply, choose the one that describes why the time is blocked.
 
-- `PSN`: Errands, appointments, and personal time. No work content.
+- `PSN`: Appointments and personal fixed-time commitments. No work content.
 - `EXDL`: An exam, a submission, or any deadline set by someone else where the date cannot move.
 - `MJC`: Scheduled course sessions and office hours.
-- `PTRV`: A block for practice or revision of a known topic.
-- `PRJEG`: Project meetings, reviews with collaborators, or a block of focused work on a project.
-- `SSR`: A block for self-study or research without a fixed external output.
+- `PTRV`: A fixed practice session with others.
+- `PRJEG`: Project meetings and reviews with collaborators.
+- `SSR`: A fixed study or research commitment with others.
+
+Self-directed work sessions, including those with a category, are planned in Kalenthe and do not go into these calendars.
 
 If an event does not fit any category, do not create a new calendar. Record the item in gantrack first and decide the category at the next triage.
 
@@ -61,53 +65,52 @@ If an event does not fit any category, do not create a new calendar. Record the 
 - `Name` matches the unique item name in gantrack, when the event comes from gantrack.
 - The title must still make sense if the calendar name is hidden or the event is shared.
 
-Events with no gantrack item may use a plain title, but include the code if the event is in one of the code-based calendars.
+Kalenthe does not use codes. Its `category` column holds the full category name from Section 2. The Kalenthe `Tasks` category is not used for planned sessions; assign the category that matches the item's purpose. Removing that category is a separate change in Kalenthe.
 
-Session events (planned work) last 15, 30, 45, or 60 minutes. Longer work is planned as consecutive sessions. Actual time is not recorded in the event; it goes to the Obsidian time log (policy Section 3.5).
+Actual time is not recorded in an event. It goes to the Obsidian time log (policy Section 3.5).
 
 ---
 
-## 5. Avoiding Duplicates Between Tasks and Events
-
-A single deadline can exist as a Google Task (the work), an event (a fixed time), or both.
+## 5. Avoiding Duplicates Between Work Items and Events
 
 | Situation | Where it lives |
 | :--- | :--- |
-| Work with a due date, no planned session | Google Tasks only. It appears in the Tasks layer automatically |
-| Work with a due date and one or more planned sessions | Google Tasks (the work) + session events (15, 30, 45, or 60 min, in its category) |
-| Non-movable external deadline or exam | `EXDL` event on the date, plus a Google Task for the preparation work if needed |
+| Work item with a deadline, no fixed time | gantrack only. Shown as a Gantt bar in Kalenthe |
+| Work item with planned sessions | gantrack (the item) + Kalenthe sessions (15, 30, 45, or 60 min) |
+| Non-movable external deadline or exam | Google Calendar `EXDL` event on the date (fixed-time record). The gantrack item keeps the same `Deadline` and appears as an open deadline in the Kalenthe UI |
 
-Do not create a Calendar event that only repeats a Task's due date. The Tasks layer already shows it.
+Do not create a Calendar event that repeats a gantrack deadline unless it is an `EXDL` event.
 
 ---
 
 ## 6. Reading the Calendar
 
-- The Tasks layer shows a Google Task on its due date. Whether checking it off here updates Google Tasks is not confirmed (Section 8).
-- An event and a Task on the same day are separate items. Check the category code in the title to know which one it is.
-- Calendar is not used to decide priority. Priority comes from matrxsen (policy Section 3.1, step 1).
+- Calendar shows fixed-time events only. Planned sessions are read in Kalenthe.
+- Open `Exams & Deadlines` items from gantrack are read in Kalenthe as read-only deadlines (policy Section 3.1, step 3).
+- Calendar is not used to decide priority. Priority is the gantrack `Urgency` (policy Section 3.1, step 1).
 
 ---
 
 ## 7. Hygiene
 
-- Review the calendar weekly. Remove events that have passed without a record, and move any unfinished work into Google Tasks.
-- Check each `EXDL` event against gantrack once a week. A date changed in gantrack must be changed in the event.
+- Review fixed-time events weekly. Remove events that have passed without a record.
+- Check each `EXDL` event against its gantrack `Deadline` once a week. A date changed in gantrack must be changed in the event.
 - Do not put personal details of other people in event titles or descriptions (see gkeep.md Section 8).
 
 ---
 
 ## 8. Known Limits & Open Questions
 
-- The current gantrack output does not create calendar events. Calendar events are entered manually or through a separate tool (TOOL-001 in todo.md, not yet implemented).
-- The codes in Section 2 are taken from the calendar names in the screen capture. Confirm them before using them in gantrack Tag values.
-- Birthdays calendar is not defined by this spec. Confirm whether it is imported or managed separately.
-- Confirm whether Google Tasks items show in the Tasks layer exactly on the due date for all accounts used.
-- Confirm whether checking off a Task in the Tasks layer updates Google Tasks. Until confirmed, mark done only in Google Tasks.
-- The calendar list in Section 2 is taken from one screenshot. Confirm that each code maps to a separate Google calendar and not to a label.
+- gantrack output does not create calendar events. Fixed-time events are entered manually.
+- The codes in Section 2 are taken from the calendar names in the screen capture. Confirm that each code maps to a separate Google calendar and not to a label.
+- Birthdays calendar is not defined by this spec.
+- Resolved (2026-12-10): Open `EXDL` deadlines appear in the Kalenthe UI as read-only items from gantrack. Google Calendar keeps the `EXDL` event on the date.
+- Open: Once Kalenthe shows the same dates, does Google Calendar still need to hold fixed-time events, or only the ones shared with others? Decide at the same review.
 
 ---
 
 ## 9. Change Log
 
+- 1.2 (2026-12-10): Open EXDL deadlines from gantrack are shown in the Kalenthe UI as read-only items. Resolved the open question on EXDL in Kalenthe.
+- 1.1 (2026-12-10): Removed the Tasks layer and Google Tasks dependency. Planned work sessions moved to Kalenthe. Google Calendar is limited to fixed-time events. Priority is the gantrack `Urgency`.
 - 1.0 (2026-12-07): Initial specification covering calendar layers and codes, category rules, event title format, task and event duplication, and hygiene.

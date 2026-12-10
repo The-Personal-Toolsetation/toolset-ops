@@ -3,7 +3,9 @@
 - Tool: Google Tasks
 - Pipeline Role: Action Backlog (see [policy.md](../policy.md) Section 2 and 3.1)
 - Version: 1.0
-- Status: Draft
+- Status: Deprecated (removed from pipeline, cutover pending; see policy Section 5.4)
+
+> This spec is kept as a read-only reference until cutover. Do not use it for new work. Work items and their open/done status are kept in gantrack (`Deprecated` = done); planned sessions are kept in Kalenthe.
 
 ---
 
@@ -101,4 +103,5 @@ open -> in progress -> done
 
 ## 9. Change Log
 
+- 1.1 (2026-12-10): Marked deprecated. Google Tasks removed from the pipeline (policy 1.4, Section 5.4).
 - 1.0 (2026-12-07): Initial specification covering role, source, title and details format, due date, status lifecycle, hygiene, and open questions.

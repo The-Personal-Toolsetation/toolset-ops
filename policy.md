@@ -1,6 +1,6 @@
 # Toolset & Project Pipeline Governance Policy
 
-- Version: 1.3
+- Version: 1.6
 - Status: Active
 
 ---
@@ -8,7 +8,7 @@
 ## 1. Core Principles
 
 1. Single Source of Truth (SSOT) per Domain: Every data type has one authoritative home. Copies elsewhere are views or temporary buffers, never competing masters.
-2. Git-Tracked Change History: Notes, design records, diagrams, and code use plain text (`Markdown` / source / ASCII) tracked in `Git` for full diff and auditability. Transient tool state is not tracked; test datasets are exempt (see Section 4).
+2. Git-Tracked Change History: Notes, design records, diagrams, code, and SSOT data files use plain text (`Markdown` / source / CSV / ASCII) tracked in `Git` for full diff and auditability. Transient tool state is not tracked; test datasets are exempt (see Section 4).
 3. Explicit Handoff Boundaries: Data moves across pipeline stages with clear triggers and formats rather than ad-hoc duplication.
 4. Toolset Minimalism: Keep only tools with a non-overlapping role and clear operational value.
 
@@ -19,14 +19,13 @@
 | Tool | Role in Pipeline | Authoritative For (SSOT) | Prohibited / Non-Goals |
 | :--- | :--- | :--- | :--- |
 | Google Keep | Capture Inbox | Quick fleeting thoughts/captures off-desk | Long-term project tracking, technical notes, schedules |
-| matrxsen | Scope & Priority Triage | Eisenhower quadrant classification (Urgent/Important) | Detailed task checklists, time-blocking calendar, code/docs |
-| gantrack | Schedule & Dependency Planning | Project phases, timelines, milestones, task dependencies, archive of closed items (`Deprecated`) | Daily micro-notes, raw code, flashcard/Q&A banks, execution checklists (use Google Tasks) |
+| gantrack | Work Items, Priority & Dependency Planning | Work items, `Urgency` (priority), project phases, timelines, milestones, task dependencies, open/done status (`Deprecated` = done), archive of closed items | Daily micro-notes, raw code, flashcard/Q&A banks, execution checklists (use Obsidian), planned daily sessions (use Kalenthe) |
+| Kalenthe (trial) | Schedule View | Planned work sessions (15, 30, 45, or 60 min) in the weekly view, stored in `obsidian/data/events.csv`. Read-only display of open `Exams & Deadlines` items from gantrack | Task status (gantrack), priority decisions, creating or editing gantrack items, durable notes (Obsidian), actual time spent (Obsidian time log) |
 | liflo | Inbound Concurrency Aid | None. Transient in-flight context of concurrent tasks (stopping point, next step, linked resources, focus time per layer), removed on completion | Any source of truth, permanent task record, due dates, durable notes (move to Obsidian when done), long-term plans |
-| Google Tasks | Action Backlog | Concrete actionable to-dos, daily execution items, and their open/done status | Project Gantt timelines, long-form documentation |
-| Google Calendar | Time & Event Allocation | Fixed time-blocks, deadlines, meetings, review sessions, planned work sessions (15–60 min) | Unscheduled backlog dumps, detailed technical specs |
+| Google Calendar | Fixed-Time Events | Meetings, exams, and non-movable external deadlines (`EXDL`) | Planned work sessions (use Kalenthe), to-do items and status (use gantrack), unscheduled backlog dumps, detailed technical specs |
 | VSCode + Git | Code & Repo Execution | Source code, build/test scripts, configs, repo history | Personal life reminders, high-level cross-project roadmaps |
 | azki | Diagramming | ASCII diagrams/visuals embedded in Markdown/docs | Project scheduling, task status tracking |
-| Obsidian + Git | Knowledge & Project Docs | Technical notes, design logs, test/debug notes, runbooks, daily time logs of completed liflo cards | Real-time calendar alerts, task due-date notifications |
+| Obsidian + Git | Knowledge & Project Docs | Technical notes, design logs, test/debug notes, runbooks, checklists, daily time logs of completed liflo cards | Real-time calendar alerts, task due-date notifications |
 | Google NotebookLM | Active Recall & Synthesis | Generated study questions, concept synthesis, Q&A drills | Primary note authoring, source code editing, task management |
 
 ---
@@ -35,24 +34,24 @@
 
 ### 3.1 Project Execution Pipeline (Idea -> Plan -> Build -> Verify)
 
-1. Triage (`matrxsen`): Classify raw scope/tasks into Do / Schedule / Delegate / Eliminate; drop or defer low-value items first.
+1. Triage (`gantrack` Urgency): Set `Urgency` (`Critical`, `High`, `Medium`, or `Low`) on each work item. It is the only priority signal. Drop low-value items by deleting them from gantrack; defer them by keeping `Low`. A second priority field is a separate proposal and is not adopted.
 2. Roadmap & Dependencies (`gantrack`): Map prioritized items into phases, durations, milestones, and dependencies.
-3. Time & Task Dispatch (`Google Tasks` -> `Google Calendar`):
-   - Break active phase work into concrete tasks in `Google Tasks`. Use the gantrack `Google Task` helper to copy an item's title and details; the copy is a one-time view, not a synced master.
-   - A Google Task with a due date appears in `Google Calendar` automatically (Tasks layer). Do not create a separate event for it.
-   - Create a `Google Calendar` event only for (a) a non-movable `EXDL` deadline, or (b) a planned work session on a task of 15, 30, 45, or 60 minutes. Session events are a daily plan, not a time record (Section 3.5).
+3. Schedule & Dispatch (`Kalenthe` & `Google Calendar`):
+   - Open gantrack items are shown on the Kalenthe Gantt overlay, read from a gantrack CSV export. Plan work sessions for active items in Kalenthe (Section 3.5).
+   - Open `Exams & Deadlines` items (gantrack category in `Tags`, `Urgency` not `Deprecated`) are shown in the Kalenthe UI as read-only deadlines. Kalenthe does not create or edit them.
+   - Create a `Google Calendar` event only for a non-movable `EXDL` deadline or a fixed external commitment (meeting, exam). Do not create calendar events for planned work sessions or for deadlines that exist only in gantrack.
 4. Implementation & Diagramming (`VSCode + Git` & `azki`):
    - Write and version code, scripts, and configs in `VSCode + Git`.
    - Generate ASCII diagrams via `azki` and embed them directly in Markdown docs/notes.
 5. Documentation & Progress Sync (`Obsidian + Git` & `gantrack`):
    - Record technical findings, decisions, and status notes in `Obsidian` and commit to `Git`.
-   - Update milestone/task progress in `gantrack`.
-   - When a `Google Tasks` item is completed, set the matching `gantrack` item to `Deprecated` and archive it (Section 4).
+   - Update milestone and item progress in `gantrack`.
+   - When an item is done, set `Urgency = Deprecated`, export the archive, and commit it (Section 4).
 
 ### 3.2 Capture & Quick-Note Pipeline
 
 1. Capture quick thoughts in `Google Keep` (or directly in an inbox/daily note in `Obsidian` when at the desk).
-2. Triage regularly: route tasks to `matrxsen` / `Google Tasks`, events to `Google Calendar`, and durable knowledge to `Obsidian + Git`, then clear processed items from `Google Keep`.
+2. Triage regularly: route actions to `gantrack` as work items with `Urgency` and `Deadline`, planned sessions to `Kalenthe`, fixed-time events to `Google Calendar`, and durable knowledge to `Obsidian + Git`. Then clear processed items from `Google Keep`.
 
 The liflo Push hotkey (`Ctrl + Shift + Space`) is for interruptions of an active task (Section 3.4), not for fleeting thoughts. Send those to `Google Keep`.
 
@@ -66,10 +65,10 @@ The liflo Push hotkey (`Ctrl + Shift + Space`) is for interruptions of an active
 
 liflo is an inbound aid for working on several tasks at once. It holds only the in-flight context of those tasks and removes it when each task completes. It is never a source of truth.
 
-1. Start: Pick the task from `Google Tasks` and `Push` it to liflo when active work on it begins. Use the task's `Name` as the card title.
+1. Start: Pick an open work item from `gantrack` and `Push` it to liflo when active work on it begins. Use the item's `Name` as the card title.
 2. Switch: `Push` the current card with a short breadcrumb (stopping point and next step, one or two lines) when switching to another task. Put links to notes or files in the Resource field, never their content.
 3. Resume: `Pop` restores the breadcrumb and resource links.
-4. Finish: Before completing a card, move every durable result to its SSOT: update the task status in `Google Tasks`, record findings in `Obsidian + Git`, and update schedule changes in `gantrack`. Then append the card's time to the daily time log (Section 3.5). Only after that, use `Complete & Pop`, which removes the card and its time from liflo.
+4. Finish: Before completing a card, move every durable result to its SSOT: set the item's status in `gantrack` (`Deprecated` when done), record findings in `Obsidian + Git`, and update planned sessions in `Kalenthe`. Then append the card's time to the daily time log (Section 3.5). Only after that, use `Complete & Pop`, which removes the card and its time from liflo.
 
 ### 3.5 Time Tracking & Session Planning
 
@@ -77,10 +76,11 @@ Planned time and actual time are recorded separately, each with one owner.
 
 | Record | Owner | Granularity | Where |
 | :--- | :--- | :--- | :--- |
-| Planned work session | Google Calendar | 15, 30, 45, or 60 minutes | Event in the category calendar (`tools/gcalendar.md`) |
+| Planned work session | Kalenthe | 15, 30, 45, or 60 minutes | `obsidian/data/events.csv` with the category name from `tools/gcalendar.md` Section 2 |
+| Fixed-time event | Google Calendar | As scheduled | Event in the category calendar |
 | Actual time on a card | Obsidian daily time log | Minutes, per completed card | `time-log/YYYY-MM-DD.md` (proposed path) |
 
-1. Planned sessions: Create an event only for a session you intend to work on that day. Do not create events for every task. A Google Task with a due date needs no event, since it appears in the calendar automatically.
+1. Planned sessions: Create a Kalenthe event for each session you intend to work on that day. Do not create calendar events for planned sessions.
 2. Actual time: liflo records the time on the top card while its timer runs. Record it in the daily log before the card is completed (Section 3.4, step 4).
 3. Log entry format:
 
@@ -89,7 +89,7 @@ Planned time and actual time are recorded separately, each with one owner.
    ```
 
 4. Daily log file: one file per day, named `YYYY-MM-DD.md`, in the `time-log/` folder of the Obsidian vault. Append only. Commit to Git during daily hygiene (Section 4).
-5. Planned vs. actual: Do not edit a calendar event to match actual time. Compare them in the weekly review.
+5. Planned vs. actual: Do not edit a Kalenthe event to match actual time. Compare them in the weekly review.
 6. Scope: The log records only your own work and is used only for your own review.
 
 ---
@@ -97,17 +97,17 @@ Planned time and actual time are recorded separately, each with one owner.
 ## 4. Data Integrity & Handoff Rules
 
 - Single SSOT Enforcement:
-  - `Obsidian + Git` is the sole SSOT for notes, project documentation, and actual time logs.
-  - `Google Calendar` is the sole SSOT for planned sessions and fixed-time events.
-  - `gantrack` is the sole SSOT for Gantt timelines and dependencies.
-  - `Google Tasks` is the sole SSOT for to-do items and their open/done status.
+  - `Obsidian + Git` is the sole SSOT for notes, project documentation, checklists, and actual time logs.
+  - `gantrack` is the sole SSOT for work items, `Urgency`, dependencies, timelines, and open/done status.
+  - `Kalenthe` is the sole SSOT for planned work sessions. Its data file is `obsidian/data/events.csv`, versioned in the Obsidian Git repo.
+  - `Google Calendar` is the sole SSOT for fixed-time events (meetings, exams, and non-movable `EXDL` deadlines).
   - `liflo` is not an SSOT. It holds transient, in-flight context of concurrent tasks, and that data is removed on completion. No fact may exist only in liflo.
 - Reference Over Copy: Cross-reference module names, note paths, or milestones instead of copy-pasting full text across tools.
-- Identifier Rule: `gantrack` HEX IDs are display labels only. They are randomly generated, regenerated by `Đổi mã HEX` and on every import, and not stored in the CSV. Never reference an item by HEX ID in `Git`, tickets, `Google Tasks`, or handoffs. Use the unique `Name` (or the ticket ID from `ticket.md` when one exists).
-- Copies Are Views: The `Google Task` helper text, CSV exports, and liflo breadcrumbs are views. When the source changes, regenerate or update the view. Do not edit a view and expect the source to follow.
+- Identifier Rule: `gantrack` HEX IDs are display labels only. They are randomly generated, regenerated by `Đổi mã HEX` and on every import, and not stored in the CSV. Never reference an item by HEX ID in `Git`, tickets, gantrack notes, Kalenthe notes, or handoffs. Use the unique `Name` (or the ticket ID from `ticket.md` when one exists).
+- Copies Are Views: The gantrack CSV export read by Kalenthe, the gantrack CSV archive, and liflo breadcrumbs are views. When the source changes, regenerate or update the view. Do not edit a view and expect the source to follow. The gantrack `Google Task` helper and the Kalenthe `Copy Google Task` button are not part of this policy and are removed at cutover (Section 5.4).
 - Closed Items Archive: Set the item's `Urgency` to `Deprecated`, export with `Export Deprecated`, and commit the file to `Git` as a read-only archive. The active `gantrack` chart keeps open items only.
-- Transient Tool State: Transient tool data (liflo cards) is removed when its task completes and is not versioned in `Git`. Sample datasets kept for testing, such as liflo `flow_stack_data.json`, are exempt.
-- Periodic Hygiene: Commit `Obsidian` and `VSCode` updates to `Git`, clear processed `Google Keep` items, confirm no stale liflo cards remain, and keep `gantrack` aligned with current progress.
+- Transient Tool State: Transient tool data (liflo cards) is removed when its task completes and is not versioned in `Git`. SSOT data files are versioned: Kalenthe `obsidian/data/events.csv` and the gantrack CSV archive must be committed. Sample datasets kept for testing, such as liflo `flow_stack_data.json`, are exempt.
+- Periodic Hygiene: Commit `Obsidian` (including `data/events.csv`), `VSCode`, and gantrack updates to `Git`, clear processed `Google Keep` items, confirm no stale liflo cards remain, and keep `gantrack` aligned with current progress.
 
 ---
 
@@ -125,7 +125,7 @@ Planned time and actual time are recorded separately, each with one owner.
 ### 5.2 Removing or Deprecating a Tool
 
 1. Trigger: Overlap with existing tools, unused/low-value overhead, or workflow mismatch.
-2. Export & Migrate: Move active data into its designated SSOT (`Obsidian + Git`, `gantrack`, `Google Tasks`, or `Google Calendar`) and keep a read-only archive if historical reference is needed.
+2. Export & Migrate: Move active data into its designated SSOT (`Obsidian + Git`, `gantrack`, `Kalenthe`, or `Google Calendar`) and keep a read-only archive if historical reference is needed.
 3. Cutover: Stop adding new records on a set cutover date and clean up obsolete links/references.
 4. Policy Update: Remove the tool from Section 2 and revise affected workflows in Section 3.
 
@@ -134,14 +134,28 @@ Planned time and actual time are recorded separately, each with one owner.
 | Tool | Trial Start | Review Window | Status |
 | :--- | :--- | :--- | :--- |
 | liflo | 2026-12-06 | 2026-12-20 to 2026-12-27 | Trial, decision pending |
+| Kalenthe | 2026-12-09 | 2026-12-23 to 2026-12-30 | Trial, decision pending. Listed in Section 2 as the proposed Schedule View |
 
-- liflo overlap check: Partial overlap with `Google Tasks` (next action) and `Obsidian` (notes). The tool passes the overlap check only if the trial shows it supports concurrent work beyond what the `Google Tasks` next-action text already does.
-- liflo trial criteria: Switching between concurrent tasks is faster than re-reading code and folders; cards are removed on completion with no leftover data; breadcrumbs do not duplicate `Google Tasks` or `Obsidian` content; typical maximum stack depth stays manageable (record it during the trial); maintenance overhead stays near zero.
+- liflo overlap check: Partial overlap with `gantrack` (open work items) and `Obsidian` (notes). The tool passes the overlap check only if the trial shows it supports concurrent work beyond what the gantrack item and its Note already provide.
+- liflo trial criteria: Switching between concurrent tasks is faster than re-reading code and folders; cards are removed on completion with no leftover data; breadcrumbs do not duplicate `gantrack` or `Obsidian` content; typical maximum stack depth stays manageable (record it during the trial); maintenance overhead stays near zero.
+- Kalenthe overlap check: Overlaps with `Google Calendar` (weekly view) and `gantrack` (Gantt view). It is adopted only if the trial shows that planned sessions in Kalenthe replace session events in Google Calendar, and that no work item is duplicated in Kalenthe. Its Gantt overlay reads a gantrack CSV export, which is a view and not an SSOT.
+- Kalenthe trial criteria: Open `Exams & Deadlines` items from gantrack appear in the UI, read-only, and `Deprecated` items do not; a planned session takes under one minute to create; no item status is edited in Kalenthe; Kalenthe reads and writes `obsidian/data/events.csv` directly (or through a documented sync), so the SSOT file is the one the app uses; `obsidian/data/events.csv` is committed to Git at least weekly; the `id` column stays stable through an export and re-import.
+
+### 5.4 Removals in Progress
+
+| Tool | Replaced By | Export & Migrate | Cutover | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| Google Tasks | gantrack (work items, open/done) and Kalenthe (planned sessions) | Each open task becomes a gantrack work item with `Urgency` and `Deadline`. Each done task becomes a `Deprecated` gantrack item | TBD, set at the Kalenthe trial review | Pending |
+
+- At cutover: stop creating Google Tasks, remove the gantrack `Google Task` helper and the Kalenthe `Copy Google Task` button in their repos, and clean up references in `tools/gkeep.md`, `tools/gcalendar.md`, and `tools/gtasks.md`.
 
 ---
 
 ## 6. Change Log
 
+- 1.6 (2026-12-10): Removed matrxsen from the policy (no local data found in `pwork`). Kalenthe UI shows open `Exams & Deadlines` items from gantrack as read-only deadlines (Sections 2, 3.1, 5.3). Google Calendar keeps the `EXDL` event for the date.
+- 1.5 (2026-12-10): Set the Kalenthe SSOT file to `obsidian/data/events.csv`, versioned in the Obsidian Git repo. Kalenthe currently reads and writes `events.csv` beside its own script, so this location needs a sync method (Section 5.3 trial criteria).
+- 1.4 (2026-12-10): Removed matrxsen and Google Tasks from the pipeline (Section 5.4). `gantrack` `Urgency` is the only priority signal. Kalenthe is proposed as the Schedule View and stores planned sessions in `events.csv`, which is versioned in Git. Google Calendar is limited to fixed-time events. Updated Sections 2, 3.1–3.5, 4, and 5.3.
 - 1.3 (2026-12-07): Added Section 3.5 to separate planned calendar sessions (15, 30, 45, or 60 minutes) from actual time, logged per completed liflo card in a daily Obsidian file. Google Tasks with a due date follows the Tasks layer and needs no separate event. Updated Sections 2, 3.1, 3.4, and 4.
 - 1.2 (2026-12-07): Reclassified liflo as an inbound concurrency aid, not an SSOT. Rewrote Section 3.4, updated the liflo SSOT and transient-state rules (Section 4), and revised the trial criteria (Section 5.3). Sample datasets are exempt.
 - 1.1 (2026-12-07): Added liflo role (Section 2, 3.4, 5.3). Updated gantrack role to include the closed-item archive and the `Google Task` helper. Added identifier, copy-vs-view, archive, and runtime-state rules (Section 4).
