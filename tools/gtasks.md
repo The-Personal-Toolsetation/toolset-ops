@@ -50,6 +50,7 @@ This is the same identity format as calendar events (gcalendar.md Section 4). Go
 The details block is free text. Include only fields that are useful after the Task is created in Google Tasks:
 
 ```text
+Hex ID: [display label, from gantrack]
 Note: [text from gantrack Note]
 Blocked by: [item Names, or none]
 Blocking: [item Names, or none]
@@ -58,8 +59,8 @@ Deadline: YYYY-MM-DD
 
 Rules:
 
-- Reference related items by `Name`, never by HEX ID. HEX IDs are regenerated on every import and by `Đổi mã HEX`, so they become wrong after the first regeneration (policy Section 4, Identifier Rule).
-- The current gantrack output includes a `Hex ID:` line and HEX codes in brackets. Those are not stored in this spec's details format and should be removed from the Google Task body (see Section 8).
+- Relations are identified by `Name`. A bracketed HEX after a Name is a display label and is not used to link items (policy Section 4, Identifier Rule).
+- The `Hex ID:` line and bracketed HEX codes are accepted display output. A HEX may be stale after an import or `Đổi mã HEX`; match items by `Name`.
 - Do not paste long content. Put a file path or URL in `Note` instead.
 
 ---
@@ -95,7 +96,7 @@ open -> in progress -> done
 
 ## 8. Known Limits & Open Questions
 
-- The current gantrack Google Task output does not match Sections 3 and 4. It produces `Tag - Name` (or `[Name]` with no tag) as the title, and includes `Hex ID:` and HEX codes in the details. Changing gantrack output is a separate task and has not been done.
+- The current gantrack Google Task title is `Tag - Name` (or `[Name]` with no tag), which does not match Section 3. Changing the title format is a separate task in the gantrack repo. The `Hex ID:` line in details is accepted (Section 4).
 - The current gantrack Tag field is free text. Sections 3 and 4 assume the primary Tag is a calendar code. This needs confirmation before the sample data is changed.
 - Confirm whether Google Tasks sync from the Google Tasks app and the Calendar Tasks layer behave as described in gcalendar.md before relying on the calendar view.
 
